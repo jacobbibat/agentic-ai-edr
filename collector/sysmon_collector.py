@@ -80,14 +80,16 @@ class SysmonCollector:
         """Retrieve the latest record ID from Sysmon channel"""
 
         events = self._query_events(
-            "*", win32evtlog.EvtQueryReverseDirection,1,
-            )
+            "*",
+            win32evtlog.EvtQueryReverseDirection,
+            1,
+        )
 
         # Return zero if event log is empty
         if not events:
             return 0
 
-        #Parse the ;atest event
+        # Parse the ;atest event
         parser = SysmonParser()
         event = parser.parse_event(events[0])
 

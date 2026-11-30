@@ -67,13 +67,11 @@ def test_database_locked_retries(monitoring_setup):
         KeyboardInterrupt(),
     ]
 
-    main.main()
+    main.main([])
 
     assert mock_process.call_count == 2
 
-    mock_sleep.assert_called_once_with(
-        main.RETRY_INTERVAL
-    )
+    mock_sleep.assert_called_once_with(main.RETRY_INTERVAL)
 
 
 def test_access_denied_stops_monitoring(
@@ -86,7 +84,7 @@ def test_access_denied_stops_monitoring(
 
     mock_process.side_effect = FakeWindowsError(5)
 
-    main.main()
+    main.main([])
 
     assert mock_process.call_count == 1
 
@@ -107,13 +105,11 @@ def test_rpc_unavailable_retries(monitoring_setup):
         KeyboardInterrupt(),
     ]
 
-    main.main()
+    main.main([])
 
     assert mock_process.call_count == 2
 
-    mock_sleep.assert_called_once_with(
-        main.RETRY_INTERVAL
-    )
+    mock_sleep.assert_called_once_with(main.RETRY_INTERVAL)
 
 
 def test_unexpected_database_error(monitoring_setup):
@@ -121,12 +117,10 @@ def test_unexpected_database_error(monitoring_setup):
 
     mock_process, mock_sleep = monitoring_setup
 
-    mock_process.side_effect = sqlite3.OperationalError(
-        "no such table"
-    )
+    mock_process.side_effect = sqlite3.OperationalError("no such table")
 
     with pytest.raises(sqlite3.OperationalError):
-        main.main()
+        main.main([])
 
     mock_sleep.assert_not_called()
 
@@ -139,7 +133,7 @@ def test_unexpected_windows_error(monitoring_setup):
     mock_process.side_effect = FakeWindowsError(9999)
 
     with pytest.raises(FakeWindowsError):
-        main.main()
+        main.main([])
 
     mock_sleep.assert_not_called()
 
@@ -154,10 +148,35 @@ def test_keyboard_interrupt(
 
     mock_process.side_effect = KeyboardInterrupt()
 
-    main.main()
+    main.main([])
 
     output = capsys.readouterr().out
 
     assert "EDR monitoring stopped." in output
 
     mock_sleep.assert_not_called()
+
+
+def test_default_collection_mode():
+    """Verify that resume mode is enabled by default."""
+
+    args = main.parse_arguments([])
+
+    assert args.fresh is False
+
+
+def test_fresh_collection_mode():
+    """Verify that the fresh argument is recognised."""
+
+    args = main.parse_arguments(["--fresh"])
+
+    assert args.fresh is True
+
+
+def test_invalid_argument():
+    """Verify that unsupported arguments are rejected."""
+
+    with pytest.raises(SystemExit) as error:
+        main.parse_arguments(["--invalid"])
+
+    assert error.value.code == 2

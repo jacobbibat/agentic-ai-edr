@@ -1,6 +1,7 @@
 import socket
 import sqlite3
 import time
+import argparse
 
 from collector.read_events import load_new_events
 from database.connection import initialise_database
@@ -8,9 +9,23 @@ from database.repository import SecurityRepository
 from detection.engine import DetectionEngine
 from detection.registry import DETECTION_RULES
 
-POLL_INTERVAL = 5
-BATCH_SIZE = 100
+POLL_INTERVAL = 10
+BATCH_SIZE = 5
 RETRY_INTERVAL = 10
+
+
+def parse_arguments(args=None):
+    """Parse command-line arguments."""
+
+    parser = argparse.ArgumentParser(description="Agentic AI EDR monitoring system")
+
+    parser.add_argument(
+        "--fresh",
+        action="store_true",
+        help="Skip historical events and monitor new activity.",
+    )
+
+    return parser.parse_args(args)
 
 
 def process_events(
@@ -72,8 +87,11 @@ def process_events(
     return len(events)
 
 
-def main():
+def main(args=None):
     """Run continuous endpoint monitoring."""
+
+    # Parse command-line arguments.
+    args = parse_arguments(args)
 
     # Windows-specific dependency.
     import pywintypes
@@ -88,6 +106,11 @@ def main():
     # Identify the endpoint and channel.
     endpoint = socket.gethostname()
     channel = "Microsoft-Windows-Sysmon/Operational"
+
+    if args.fresh:
+        print("Collection mode: Fresh")
+    else:
+        print("Collection mode: Resume")
 
     print("EDR monitoring started.")
     print(f"Endpoint: {endpoint}")
