@@ -33,6 +33,7 @@ def sample_xml():
     </Event>
     """
 
+
 # --------------------------------- TEST --------------------------------------------#
 def test_parse_event_returns_dictionary(sample_xml):
     parser = SysmonParser()

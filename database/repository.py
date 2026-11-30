@@ -257,11 +257,16 @@ class SecurityRepository:
 
         # No checkpoint exists yet
         if row is None:
-            return 0 #Endpoint starts retrieving from oldest available events
+            return 0  # Endpoint starts retrieving from oldest available events
 
         return row["last_record_id"]
 
-    def save_checkpoint(self, endpoint: str, channel: str, last_record_id: int,) -> None:
+    def save_checkpoint(
+        self,
+        endpoint: str,
+        channel: str,
+        last_record_id: int,
+    ) -> None:
         """Save the collection progress for an endpoint"""
 
         with closing(get_connection(self.database_path)) as connection:
@@ -279,9 +284,7 @@ class SecurityRepository:
                     last_record_id = excluded.last_record_id,
                     updated_at = CURRENT_TIMESTAMP
                 """,
-                (endpoint, channel, last_record_id)
+                (endpoint, channel, last_record_id),
             )
 
             connection.commit()
-
-

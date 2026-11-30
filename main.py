@@ -1,4 +1,5 @@
 import socket
+import sqlite3
 import time
 
 from collector.read_events import load_new_events
@@ -9,23 +10,30 @@ from detection.registry import DETECTION_RULES
 
 POLL_INTERVAL = 5
 BATCH_SIZE = 100
+RETRY_INTERVAL = 10
 
-def process_events (
-        engine: DetectionEngine,
-        repository: SecurityRepository,
-        endpoint: str,
-        channel: str,
+
+def process_events(
+    engine: DetectionEngine,
+    repository: SecurityRepository,
+    endpoint: str,
+    channel: str,
 ) -> int:
     """Retrieve, analyse and store a batch of new Sysmon events."""
 
     # Retrieve last processed record ID.
-    last_record_id = repository.get_checkpoint(endpoint, channel)
+    last_record_id = repository.get_checkpoint(
+        endpoint,
+        channel,
+    )
 
-    # Retrieve new events after the checkpoint
-    events = load_new_events(last_record_id, BATCH_SIZE)
+    # Retrieve new events after the checkpoint.
+    events = load_new_events(
+        last_record_id,
+        BATCH_SIZE,
+    )
 
     for event in events:
-
         record_id = event["EventRecordID"]
 
         # Check whether the event has already been stored.
@@ -63,83 +71,12 @@ def process_events (
 
     return len(events)
 
-def main():
-    #Initialise database
-    initialise_database()
-
-    # Set up detection engine and repository
-    engine = DetectionEngine(DETECTION_RULES)
-    repository = SecurityRepository()
-
-    # Identify the local endpoint and Sysmon Channel
-    endpoint = socket.gethostname()
-    channel = "Microsoft-Windows-Sysmon/Operational"
-
-    # Retrieve the last processed record ID
-    last_record_id = repository.get_checkpoint(endpoint, channel)
-
-
-    print(f"Endpoint: {endpoint}")
-    print(f"Current checkpoint: {last_record_id}")
-
-    #Retrieve new Sysmon events after the checkpoint
-    events = load_new_events(last_record_id, limit=10)
-
-    print(f"Loaded {len(events)} new Sysmon events.")
-
-    for event in events:
-
-        record_id = event["EventRecordID"]
-
-        # Check whether this event has already been processed
-        if repository.event_exists(event):
-            print(f"Skipping duplicate event: {record_id}")
-
-            # Advance checkpoint even if the event already exists
-            repository.save_checkpoint(
-                endpoint,
-                channel,
-                record_id,
-            )
-
-            continue
-
-        # Analyse the event using detection rules.
-        alerts = engine.analyse(event)
-
-        # Store the event and its associated alerts.
-        event_id = repository.save_event_with_alerts(event, alerts)
-
-        # Update checkpoint after successful storage
-        repository.save_checkpoint(
-            endpoint,
-            channel,
-            record_id,
-        )
-
-        print(f"Event Record ID: {event['EventRecordID']}")
-        print(f"Process: {event['Image']}")
-        print(f"Parent: {event['ParentImage']}")
-        print(f"Alerts generated: {len(alerts)}")
-        print(f"Stored database event ID: {event_id}")
-        print(f"Checkpoint updated: {record_id}")
-        print(f"Time: {event['UtcTime']}")
-
-        for alert in alerts:
-            print(alert)
-
-        print("-" * 80)
-
-    # Display the final checkpoint
-    final_checkpoint = repository.get_checkpoint(
-        endpoint,
-        channel,
-    )
-
-    print(f"Final checkpoint: {final_checkpoint}")
 
 def main():
     """Run continuous endpoint monitoring."""
+
+    # Windows-specific dependency.
+    import pywintypes
 
     # Initialise database.
     initialise_database()
@@ -161,22 +98,53 @@ def main():
 
     try:
         while True:
+            try:
+                # Process one batch of events.
+                event_count = process_events(
+                    engine,
+                    repository,
+                    endpoint,
+                    channel,
+                )
 
-            # Process one batch of events.
-            event_count = process_events(
-                engine,
-                repository,
-                endpoint,
-                channel,
-            )
+                print(f"Batch completed: {event_count} events.")
 
-            print(f"Batch completed: {event_count} events.")
+                # Wait only when the batch is not full.
+                if event_count < BATCH_SIZE:
+                    time.sleep(POLL_INTERVAL)
 
-            # Wait only when the batch is not full.
-            if event_count < BATCH_SIZE:
-                time.sleep(POLL_INTERVAL)
+            except pywintypes.error as error:
+                # Insufficient Windows permissions.
+                if error.winerror == 5:
+                    print("[ERROR] Access denied.")
+                    print("Run the collector as administrator.")
+                    break
+
+                # RPC server temporarily unavailable.
+                elif error.winerror == 1722:
+                    print(f"[ERROR] Windows API error: {error}")
+                    print(f"Retrying in {RETRY_INTERVAL} seconds.")
+                    time.sleep(RETRY_INTERVAL)
+
+                # Unexpected Windows API error.
+                else:
+                    raise
+
+            except sqlite3.OperationalError as error:
+                # Database temporarily locked.
+                if "locked" in str(error).lower():
+                    print(f"[ERROR] Database error: {error}")
+                    print(f"Retrying in {RETRY_INTERVAL} seconds.")
+                    time.sleep(RETRY_INTERVAL)
+
+                # Unexpected database error.
+                else:
+                    raise
 
     except KeyboardInterrupt:
+        pass
+
+    finally:
         print("\nEDR monitoring stopped.")
 
 

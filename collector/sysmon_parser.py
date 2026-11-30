@@ -1,14 +1,13 @@
 import xml.etree.ElementTree as ET
 
+
 class SysmonParser:
     """Convert raw Sysmon XML into structured event dictionaries."""
 
     def __init__(self):
-        self.namespace = {
-            "ns" : "http://schemas.microsoft.com/win/2004/08/events/event"
-        }
+        self.namespace = {"ns": "http://schemas.microsoft.com/win/2004/08/events/event"}
 
-    def parse_system(self,root: ET.Element) -> dict:
+    def parse_system(self, root: ET.Element) -> dict:
         """Extract all attributes from Sysmon section"""
 
         system_data = {}
@@ -19,19 +18,18 @@ class SysmonParser:
             return system_data
 
         for element in system:
-
-            #Renove XML namespace from the tag name
+            # Renove XML namespace from the tag name
             name = element.tag.split("}")[-1]
 
-            #Extract XML attributes
+            # Extract XML attributes
             if element.attrib:
                 system_data[name] = dict(element.attrib)
 
-                #Preserve text if the element also contains text
+                # Preserve text if the element also contains text
                 if element.text and element.text.strip():
                     system_data[name]["Text"] = element.text
 
-            #Extract XML test
+            # Extract XML test
             else:
                 system_data[name] = element.text
 
@@ -48,7 +46,7 @@ class SysmonParser:
         )
 
         for element in elements:
-            #Retrieve attribute name and value
+            # Retrieve attribute name and value
             name = element.get("Name")
             value = element.text
 
@@ -78,5 +76,3 @@ class SysmonParser:
         }
 
         return event
-
-            

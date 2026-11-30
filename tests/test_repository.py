@@ -170,6 +170,7 @@ def test_get_all_events(tmp_path):
     assert events[0]["endpoint"] == "WIN-01"
     assert events[0]["event_data"]["Image"] == event["Image"]
 
+
 @pytest.fixture
 def live_event():
     """Provide a synthetic real Sysmon event."""
@@ -290,8 +291,6 @@ def test_checkpoint_persists(test_repository):
     test_repository.save_checkpoint("WIN-01", "Sysmon", 3066)
 
     # Create a new repository using the same database.
-    repository = SecurityRepository(
-        test_repository.database_path
-    )
+    repository = SecurityRepository(test_repository.database_path)
 
     assert repository.get_checkpoint("WIN-01", "Sysmon") == 3066

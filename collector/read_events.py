@@ -13,6 +13,7 @@ def load_events():
 
     return events
 
+
 def load_live_events(limit: int = 10) -> list[dict]:
     """Retrieve and parse real Sysmon events."""
     from collector.sysmon_collector import SysmonCollector
@@ -20,7 +21,7 @@ def load_live_events(limit: int = 10) -> list[dict]:
     collector = SysmonCollector()
     parser = SysmonParser()
 
-    #Retrieve raw XML events
+    # Retrieve raw XML events
     raw_events = collector.get_events(limit)
 
     events = []
@@ -32,7 +33,11 @@ def load_live_events(limit: int = 10) -> list[dict]:
 
     return events
 
-def load_new_events(last_record_id: int, limit: int = 100,) -> list[dict]:
+
+def load_new_events(
+    last_record_id: int,
+    limit: int = 100,
+) -> list[dict]:
     """Retrieve and parse new Sysmon events"""
 
     from collector.sysmon_collector import SysmonCollector
@@ -40,7 +45,7 @@ def load_new_events(last_record_id: int, limit: int = 100,) -> list[dict]:
     collector = SysmonCollector()
     parser = SysmonParser()
 
-    #Retrieve events after the last processed record.
+    # Retrieve events after the last processed record.
     raw_events = collector.get_new_events(
         last_record_id,
         limit,
@@ -48,12 +53,13 @@ def load_new_events(last_record_id: int, limit: int = 100,) -> list[dict]:
 
     events = []
 
-    #Convert XML event into a dictionary
+    # Convert XML event into a dictionary
     for raw_event in raw_events:
         event = parser.parse_event(raw_event)
         events.append(event)
 
     return events
+
 
 if __name__ == "__main__":
     events = load_events()

@@ -32,7 +32,6 @@ class SysmonCollector:
             event_handles = win32evtlog.EvtNext(handle, limit)
 
             for event_handle in event_handles:
-
                 # Convert each Windows event into XML.
                 event_xml = win32evtlog.EvtRender(
                     event_handle,
@@ -69,10 +68,7 @@ class SysmonCollector:
     ) -> list[str]:
         """Retrieve Sysmon events after the last processed record ID."""
 
-        query = (
-            f"*[System[EventID=1 and "
-            f"EventRecordID > {last_record_id}]]"
-        )
+        query = f"*[System[EventID=1 and EventRecordID > {last_record_id}]]"
 
         return self._query_events(
             query,
@@ -80,24 +76,27 @@ class SysmonCollector:
             limit,
         )
 
+    def get_latest_record_id(self) -> int:
+        """Retrieve the latest record ID from Sysmon channel"""
+
+        events = self._query_events(
+            "*", win32evtlog.EvtQueryReverseDirection,1,
+            )
+
+        # Return zero if event log is empty
+        if not events:
+            return 0
+
+        #Parse the ;atest event
+        parser = SysmonParser()
+        event = parser.parse_event(events[0])
+
+        return event["EventRecordID"]
+
 
 if __name__ == "__main__":
     collector = SysmonCollector()
-    parser = SysmonParser()
 
-    # Temporary checkpoint for testing.
-    last_record_id = 3090
+    latest_record_id = collector.get_latest_record_id()
 
-    events = collector.get_new_events(
-        last_record_id,
-        limit=10,
-    )
-
-    print(f"Retrieved {len(events)} new events.")
-
-    for event_xml in events:
-        parsed_event = parser.parse_event(event_xml)
-
-        print(f"Record ID: {parsed_event['EventRecordID']}")
-        print(f"Process: {parsed_event['Image']}")
-        print("-" * 80)
+    print(f"Latest Sysmon record ID: {latest_record_id}")
