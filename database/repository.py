@@ -3,6 +3,7 @@ from contextlib import closing
 from pathlib import Path
 
 from database.connection import DATABASE_PATH, get_connection
+from database.pagination import Paginator
 
 
 class SecurityRepository:
@@ -181,11 +182,153 @@ class SecurityRepository:
 
         return events
 
-    def get_paginated_events(self, page, limit, snapshot_id=None):
-        return self.paginator.paginate()
+    def _paginate(
+            self,
+            paginator: Paginator,
+            snapshot_query: str,
+            count_query: str,
+            data_query: str,
+            snapshot_id: int | None = None,
+    ) -> dict:
+        """Execute paginated database queries"""
 
-    def get_paginated_alerts(self, page, snapshot_id=None):
-        return self.paginator.paganate()
+        with closing(get_connection(self.database_path)) as connection:
+            # Ensure all queries use consistant database views
+            connection.execute("BEGIN")
+
+            # Create snapshot if none provided
+            if snapshot_id is None:
+                snapshot_id = connection.execute(snapshot_query).fetchone()[0]
+
+            # Count records within snapshot
+            total_items = connection.execute(
+                count_query,
+                (snapshot_id,),
+            ).fetchone()[0]
+
+            # Retrieve the requested page
+            rows = connection.execute(
+                data_query,
+                (
+                    snapshot_id,
+                    paginator.limit,
+                    paginator.offset,
+                )
+            ).fetchall()
+
+            return {
+                "items": [dict(row) for row in rows],
+                "pagination": paginator.get_metadata(
+                    total_items,
+                    snapshot_id,
+                )
+            }
+
+    def get_paginated_events(
+            self,
+            page: int = 1,
+            limit: int = 25,
+            snapshot_id: int | None = None,
+    ) -> dict:
+        """Retrieve a pagination collection of endpoint events"""
+
+        paginator = Paginator(page, limit)
+
+        snapshot_query = """
+            SELECT COALESCE(MAX(id), 0)
+            FROM security_events
+        """
+
+        count_query = """
+            SELECT COUNT(*)
+            FROM security_events
+            WHERE id <= ?
+        """
+
+        data_query = """
+            SELECT
+                id,
+                sysmon_event_id,
+                timestamp,
+                endpoint,
+                event_data
+            FROM security_events
+                WHERE id <= ?
+                ORDER BY id DESC
+                LIMIT ? OFFSET ?
+        """
+
+        result = self._paginate(
+            paginator,
+            snapshot_query,
+            count_query,
+            data_query,
+            snapshot_id,
+        )
+
+        # Convert stored JSON into Python dictionaries.
+        for event in result["items"]:
+            event["event_data"] = json.loads(
+                event["event_data"]
+            )
+
+        return result
+
+    def get_paginated_alerts(
+        self,
+        page: int = 1,
+        limit: int = 25,
+        snapshot_id: int | None = None,
+    ) -> dict:
+        """Retrieve a paginated collection of security alerts."""
+
+        paginator = Paginator(page, limit)
+
+        snapshot_query = """
+            SELECT COALESCE(MAX(id), 0)
+            FROM security_alerts
+        """
+
+        count_query = """
+            SELECT COUNT(*)
+            FROM security_alerts
+            WHERE id <= ?
+        """
+
+        data_query = """
+            SELECT
+                a.id,
+                a.event_id,
+                a.rule_id,
+                a.rule_name,
+                a.severity,
+                a.status,
+                a.evidence,
+                e.endpoint,
+                e.timestamp
+            FROM security_alerts AS a
+            JOIN security_events AS e
+                ON a.event_id = e.id
+            WHERE a.id <= ?
+            ORDER BY a.id DESC
+            LIMIT ? OFFSET ?
+        """
+
+        result = self._paginate(
+            paginator,
+            snapshot_query,
+            count_query,
+            data_query,
+            snapshot_id,
+        )
+
+        # Convert stored alert evidence into Python dictionaries.
+        for alert in result["items"]:
+            alert["evidence"] = json.loads(
+                alert["evidence"]
+            )
+
+        return result
 
     def get_dashboard_stats(self) -> dict:
         """Return statistics for security dashboard"""
