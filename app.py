@@ -44,7 +44,13 @@ def create_app(database_path=DATABASE_PATH):
     def get_events():
         """Return stored endpoint security events."""
 
-        limit = request.args.get("limit", default=100, type=int)
+        try:
+            limit = int(request.args.get("limit", "100"))
+
+        except ValueError:
+            return jsonify({
+                "error": "Limit must be an integer."
+            }), 400
 
         # Validate the requested limit.
         if limit < 1 or limit > 500:

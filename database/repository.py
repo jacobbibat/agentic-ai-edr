@@ -181,6 +181,12 @@ class SecurityRepository:
 
         return events
 
+    def get_paginated_events(self, page, limit, snapshot_id=None):
+        return self.paginator.paginate()
+
+    def get_paginated_alerts(self, page, snapshot_id=None):
+        return self.paginator.paganate()
+
     def get_dashboard_stats(self) -> dict:
         """Return statistics for security dashboard"""
 
