@@ -9,8 +9,21 @@ Endpoint Events | Agentic AI EDR
 <h1 class="title">Endpoint Events</h1>
 
 <p class="subtitle">
-    View and inspect stored Sysmon events.
+    View and inspect the 100 most recent Sysmon events.
 </p>
+
+<div class="is-flex is-align-items-center mb-4">
+
+    <span class="tag is-light" id="events-status">
+        Connecting...
+    </span>
+
+    <span class="has-text-grey is-size-7 ml-3"
+          id="events-last-updated">
+        Waiting for data...
+    </span>
+
+</div>
 
 <div class="box">
     <div class="table-container">
@@ -28,7 +41,7 @@ Endpoint Events | Agentic AI EDR
 
             <tbody id="events-table-body">
                 <tr>
-                    <td colspan="6">
+                    <td colspan="5">
                         Loading endpoint events...
                     </td>
                 </tr>

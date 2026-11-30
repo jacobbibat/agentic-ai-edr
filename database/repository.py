@@ -142,21 +142,31 @@ class SecurityRepository:
 
             return event
 
-    def get_all_events(self) -> list[dict]:
-        """Retrieve all stored endpoint events."""
+    def get_all_events(self, limit: int | None = None) -> list[dict]:
+        """Retrieve stored endpoint events with an optional limit."""
+
+        query = """
+            SELECT
+                id,
+                sysmon_event_id,
+                timestamp,
+                endpoint,
+                event_data
+            FROM security_events
+            ORDER BY id DESC
+        """
+
+        parameters = ()
+
+        # Apply a retrieval limit if provided.
+        if limit is not None:
+            query += " LIMIT ?"
+            parameters = (limit,)
 
         with closing(get_connection(self.database_path)) as connection:
             rows = connection.execute(
-                """
-                SELECT
-                    id,
-                    sysmon_event_id,
-                    timestamp,
-                    endpoint,
-                    event_data
-                FROM security_events
-                ORDER BY id DESC
-                """
+                query,
+                parameters,
             ).fetchall()
 
         events = []

@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, request
 
 from database.connection import (
     DATABASE_PATH,
@@ -44,7 +44,15 @@ def create_app(database_path=DATABASE_PATH):
     def get_events():
         """Return stored endpoint security events."""
 
-        events = repository.get_all_events()
+        limit = request.args.get("limit", default=100, type=int)
+
+        # Validate the requested limit.
+        if limit < 1 or limit > 500:
+            return jsonify({
+                "error": "Limit must be between 1 and 500."
+            }), 400
+
+        events = repository.get_all_events(limit=limit)
 
         return jsonify(events)
 
