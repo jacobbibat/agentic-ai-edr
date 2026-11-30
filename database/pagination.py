@@ -4,7 +4,7 @@ class Paginator:
     def __init__(
             self,
             page: int = 1,
-            limit: int = 25,
+            limit: int = 10,
     ):
 
         """Initialise and validation pagination settings"""

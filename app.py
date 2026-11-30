@@ -1,4 +1,5 @@
 from flask import Flask, jsonify, render_template, request
+from api.pagination import get_pagination_parameters
 
 from database.connection import (
     DATABASE_PATH,
@@ -71,6 +72,43 @@ def create_app(database_path=DATABASE_PATH):
     @app.get("/alerts")
     def alerts_page():
         return render_template("alerts.html")
+
+    @app.get("/api/events/paginated")
+    def get_paginated_events():
+        """Return paginated endpoint security events."""
+
+        try:
+            parameters = get_pagination_parameters()
+
+        except ValueError as error:
+            return jsonify({
+                "error": str(error)
+            }), 400
+
+        result = repository.get_paginated_events(
+            **parameters
+        )
+
+        return jsonify(result)
+
+
+    @app.get("/api/alerts/paginated")
+    def get_paginated_alerts():
+        """Return paginated security alerts."""
+
+        try:
+            parameters = get_pagination_parameters()
+
+        except ValueError as error:
+            return jsonify({
+                "error": str(error)
+            }), 400
+
+        result = repository.get_paginated_alerts(
+            **parameters
+        )
+
+        return jsonify(result)
 
     return app
 

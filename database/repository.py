@@ -227,7 +227,7 @@ class SecurityRepository:
     def get_paginated_events(
             self,
             page: int = 1,
-            limit: int = 25,
+            limit: int = 10,
             snapshot_id: int | None = None,
     ) -> dict:
         """Retrieve a pagination collection of endpoint events"""
@@ -277,7 +277,7 @@ class SecurityRepository:
     def get_paginated_alerts(
         self,
         page: int = 1,
-        limit: int = 25,
+        limit: int = 10,
         snapshot_id: int | None = None,
     ) -> dict:
         """Retrieve a paginated collection of security alerts."""
