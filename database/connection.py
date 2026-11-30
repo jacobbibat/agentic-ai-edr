@@ -14,10 +14,10 @@ SCHEMA_PATH = DATABASE_DIR / "schema.sql"
 def get_connection(
     database_path: str | Path = DATABASE_PATH,
 ) -> sqlite3.Connection:
-    """Open a SQLite connection with foreign keys enabled."""
+    """Create and configure database connection."""
 
     # Connect to the database file
-    connection = sqlite3.connect(database_path)
+    connection = sqlite3.connect(database_path, timeout=5.0)
 
     # We can access individual row by name, like row["endpoint"] -> FOR repository.py
     connection.row_factory = sqlite3.Row
@@ -40,7 +40,10 @@ def initialise_database(
     connection = get_connection(database_path)
 
     try:
-        # Execute all CREATE TABLE statements
+        # Enable Write-Ahead Logging
+        connection.execute("PRAGMA journal_mode = WAL")
+
+        # Create the database tables and indexes.
         connection.executescript(schema)
 
         # Save changes
