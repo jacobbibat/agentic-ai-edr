@@ -58,7 +58,6 @@ def create_app(database_path=DATABASE_PATH):
     def alerts_page():
         return render_template("alerts.html")
 
-
     return app
 
 
