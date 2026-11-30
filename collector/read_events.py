@@ -33,6 +33,15 @@ def load_live_events(limit: int = 10) -> list[dict]:
 
     return events
 
+def get_latest_record_id() -> int:
+    """Retrieve latest Sysmon event record ID"""
+
+    from collector.sysmon_collector import SysmonCollector
+
+    collector = SysmonCollector()
+
+    return collector.get_latest_record_id()
+
 
 def load_new_events(
     last_record_id: int,

@@ -3,7 +3,7 @@ import sqlite3
 import time
 import argparse
 
-from collector.read_events import load_new_events
+from collector.read_events import load_new_events, get_latest_record_id
 from database.connection import initialise_database
 from database.repository import SecurityRepository
 from detection.engine import DetectionEngine
@@ -26,6 +26,30 @@ def parse_arguments(args=None):
     )
 
     return parser.parse_args(args)
+
+
+def initialise_fresh_checkpoint(
+        repository: SecurityRepository,
+        endpoint: str,
+        channel: str,
+) -> None:
+    """Start monitoring from latest Sysmon record"""
+
+    previous_checkpoint = repository.get_checkpoint(
+        endpoint, channel
+    )
+
+    latest_record_id = get_latest_record_id()
+
+    repository.save_checkpoint(
+        endpoint, channel, latest_record_id,
+    )
+
+    print("[WARNING] Fresh monitoring mode enabled.")
+    print("Historical uncollected events will be skipped.")
+    print(f"Previous checkpoint: {previous_checkpoint}")
+    print(f"New checkpoint: {latest_record_id}")
+
 
 
 def process_events(
@@ -120,6 +144,14 @@ def main(args=None):
     print("-" * 80)
 
     try:
+        # Initialise the checkpoint once in fresh mode.
+        if args.fresh:
+            initialise_fresh_checkpoint(
+                repository,
+                endpoint,
+                channel,
+            )
+
         while True:
             try:
                 # Process one batch of events.

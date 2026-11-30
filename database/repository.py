@@ -247,7 +247,7 @@ class SecurityRepository:
         with closing(get_connection(self.database_path)) as connection:
             row = connection.execute(
                 """
-                SELECT last_record_id
+                SELECT latest_record_id
                 FROM collection_checkpoints
                 WHERE endpoint = ?
                 AND channel = ?
@@ -259,13 +259,13 @@ class SecurityRepository:
         if row is None:
             return 0  # Endpoint starts retrieving from oldest available events
 
-        return row["last_record_id"]
+        return row["latest_record_id"]
 
     def save_checkpoint(
         self,
         endpoint: str,
         channel: str,
-        last_record_id: int,
+        latest_record_id: int,
     ) -> None:
         """Save the collection progress for an endpoint"""
 
@@ -275,16 +275,16 @@ class SecurityRepository:
                 INSERT INTO collection_checkpoints (
                     endpoint,
                     channel,
-                    last_record_id  
+                    latest_record_id  
                 )
                 VALUES(?, ?, ?)
 
                 ON CONFLICT(endpoint, channel)
                 DO UPDATE SET
-                    last_record_id = excluded.last_record_id,
+                    latest_record_id = excluded.latest_record_id,
                     updated_at = CURRENT_TIMESTAMP
                 """,
-                (endpoint, channel, last_record_id),
+                (endpoint, channel, latest_record_id),
             )
 
             connection.commit()
