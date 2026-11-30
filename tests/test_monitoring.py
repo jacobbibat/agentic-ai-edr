@@ -180,3 +180,129 @@ def test_invalid_argument():
         main.parse_arguments(["--invalid"])
 
     assert error.value.code == 2
+
+
+def test_fresh_checkpoint_initialisation(monkeypatch):
+    """Verify that fresh mode saves the latest record ID."""
+
+    repository = Mock()
+    repository.get_checkpoint.return_value = 3000
+
+    monkeypatch.setattr(
+        main,
+        "get_latest_record_id",
+        Mock(return_value=8000),
+    )
+
+    main.initialise_fresh_checkpoint(
+        repository,
+        "TEST-ENDPOINT",
+        "Microsoft-Windows-Sysmon/Operational",
+    )
+
+    repository.save_checkpoint.assert_called_once_with(
+        "TEST-ENDPOINT",
+        "Microsoft-Windows-Sysmon/Operational",
+        8000,
+    )
+
+
+# Empty Sysmon log
+def test_fresh_checkpoint_empty_log(monkeypatch):
+    """Verify fresh mode when the Sysmon log is empty."""
+
+    repository = Mock()
+    repository.get_checkpoint.return_value = 3000
+
+    monkeypatch.setattr(
+        main,
+        "get_latest_record_id",
+        Mock(return_value=0),
+    )
+
+    main.initialise_fresh_checkpoint(
+        repository,
+        "TEST-ENDPOINT",
+        "Microsoft-Windows-Sysmon/Operational",
+    )
+
+    repository.save_checkpoint.assert_called_once_with(
+        "TEST-ENDPOINT",
+        "Microsoft-Windows-Sysmon/Operational",
+        0,
+    )
+
+
+# Test Sysmon initialises once
+def test_fresh_mode_initialises_once(
+    monitoring_setup,
+    monkeypatch,
+):
+    """Verify that fresh mode resets the checkpoint only once."""
+
+    mock_process, mock_sleep = monitoring_setup
+
+    mock_initialise = Mock()
+
+    monkeypatch.setattr(
+        main,
+        "initialise_fresh_checkpoint",
+        mock_initialise,
+    )
+
+    mock_process.side_effect = [
+        0,
+        0,
+        KeyboardInterrupt(),
+    ]
+
+    main.main(["--fresh"])
+
+    mock_initialise.assert_called_once()
+
+    assert mock_process.call_count == 3
+
+
+def test_resume_mode_preserves_checkpoint(
+    monitoring_setup,
+    monkeypatch,
+):
+    """Verify that resume mode does not reset the checkpoint."""
+
+    mock_process, mock_sleep = monitoring_setup
+
+    mock_initialise = Mock()
+
+    monkeypatch.setattr(
+        main,
+        "initialise_fresh_checkpoint",
+        mock_initialise,
+    )
+
+    mock_process.side_effect = KeyboardInterrupt()
+
+    main.main([])
+
+    mock_initialise.assert_not_called()
+
+
+def test_fresh_checkpoint_retrieval_failure(monkeypatch):
+    """Verify that failed retrieval does not overwrite the checkpoint."""
+
+    repository = Mock()
+    repository.get_checkpoint.return_value = 3000
+
+    monkeypatch.setattr(
+        main,
+        "get_latest_record_id",
+        Mock(side_effect=FakeWindowsError(5)),
+    )
+
+    with pytest.raises(FakeWindowsError):
+        main.initialise_fresh_checkpoint(
+            repository,
+            "TEST-ENDPOINT",
+            "Microsoft-Windows-Sysmon/Operational",
+        )
+
+    repository.save_checkpoint.assert_not_called()

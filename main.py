@@ -29,27 +29,26 @@ def parse_arguments(args=None):
 
 
 def initialise_fresh_checkpoint(
-        repository: SecurityRepository,
-        endpoint: str,
-        channel: str,
+    repository: SecurityRepository,
+    endpoint: str,
+    channel: str,
 ) -> None:
     """Start monitoring from latest Sysmon record"""
 
-    previous_checkpoint = repository.get_checkpoint(
-        endpoint, channel
-    )
+    previous_checkpoint = repository.get_checkpoint(endpoint, channel)
 
     latest_record_id = get_latest_record_id()
 
     repository.save_checkpoint(
-        endpoint, channel, latest_record_id,
+        endpoint,
+        channel,
+        latest_record_id,
     )
 
     print("[WARNING] Fresh monitoring mode enabled.")
     print("Historical uncollected events will be skipped.")
     print(f"Previous checkpoint: {previous_checkpoint}")
     print(f"New checkpoint: {latest_record_id}")
-
 
 
 def process_events(
