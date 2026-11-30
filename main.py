@@ -1,9 +1,9 @@
+import argparse
 import socket
 import sqlite3
 import time
-import argparse
 
-from collector.read_events import load_new_events, get_latest_record_id
+from collector.read_events import get_latest_record_id, load_new_events
 from database.connection import initialise_database
 from database.repository import SecurityRepository
 from detection.engine import DetectionEngine

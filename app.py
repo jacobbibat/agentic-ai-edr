@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, render_template, request
-from api.pagination import get_pagination_parameters
 
+from api.pagination import get_pagination_parameters
 from database.connection import (
     DATABASE_PATH,
     initialise_database,

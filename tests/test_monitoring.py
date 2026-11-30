@@ -240,7 +240,7 @@ def test_fresh_mode_initialises_once(
 ):
     """Verify that fresh mode resets the checkpoint only once."""
 
-    mock_process, mock_sleep = monitoring_setup
+    mock_process, _mock_sleep = monitoring_setup
 
     mock_initialise = Mock()
 
@@ -269,7 +269,7 @@ def test_resume_mode_preserves_checkpoint(
 ):
     """Verify that resume mode does not reset the checkpoint."""
 
-    mock_process, mock_sleep = monitoring_setup
+    mock_process, _mock_sleep = monitoring_setup
 
     mock_initialise = Mock()
 
