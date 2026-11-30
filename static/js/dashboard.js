@@ -1,6 +1,21 @@
+const REFRESH_INTERVAL = 5000;
+
+let isLoading = false;
+
 async function loadDashboard() {
+
+    // Prevent overlapping requests.
+    if (isLoading) {
+        return;
+    }
+
+    isLoading = true;
+
+    const status = document.getElementById("dashboard-status");
+    const lastUpdated = document.getElementById("last-updated");
+
     try {
-        // Retrieve dashboard statistics
+        // Retrieve dashboard statistics.
         const statsResponse = await fetch("/api/dashboard/stats");
 
         if (!statsResponse.ok) {
@@ -9,7 +24,16 @@ async function loadDashboard() {
 
         const stats = await statsResponse.json();
 
-        // Update the summary cards
+        // Retrieve security alerts.
+        const alertsResponse = await fetch("/api/alerts");
+
+        if (!alertsResponse.ok) {
+            throw new Error("Failed to load security alerts");
+        }
+
+        const alerts = await alertsResponse.json();
+
+        // Update the summary cards.
         document.getElementById("total-events").textContent =
             stats.total_events;
 
@@ -19,56 +43,68 @@ async function loadDashboard() {
         document.getElementById("high-severity").textContent =
             stats.high_severity;
 
-        // Retrieve security alerts
-        const alertsResponse = await fetch("/api/alerts");
-
-        if (!alertsResponse.ok) {
-            throw new Error("Failed to load security alerts");
-        }
-
-        const alerts = await alertsResponse.json();
-
+        // Update the alerts table.
         const tableBody = document.getElementById("alerts-table-body");
 
-        // Clear existing table rows
         tableBody.replaceChildren();
 
-        // Handle an empty database
+        // Handle an empty database.
         if (alerts.length === 0) {
+
             const row = tableBody.insertRow();
             const cell = row.insertCell();
 
             cell.colSpan = 4;
             cell.textContent = "No security alerts found.";
-            return;
+
+        } else {
+
+            // Display the 10 most recent alerts.
+            alerts.slice(0, 10).forEach(alert => {
+
+                const row = tableBody.insertRow();
+
+                row.insertCell().textContent = alert.rule_id;
+                row.insertCell().textContent = alert.rule_name;
+
+                row.insertCell().appendChild(
+                    createSeverityTag(alert.severity)
+                );
+
+                row.insertCell().textContent = alert.status;
+            });
         }
 
-        // Display the 10 most recent alerts
-        alerts.slice(0, 10).forEach(alert => {
-            const row = tableBody.insertRow();
+        // Update the connection status.
+        status.textContent = "Connected";
+        status.className = "tag is-success is-light";
 
-            row.insertCell().textContent = alert.rule_id;
-            row.insertCell().textContent = alert.rule_name;
-
-            // Use the shared severity function from utils.js
-            row.insertCell().appendChild(createSeverityTag(alert.severity));
-
-            row.insertCell().textContent = alert.status;
-        });
+        // Display the last successful refresh time.
+        lastUpdated.textContent =
+            "Last updated: " + new Date().toLocaleTimeString();
 
     } catch (error) {
+
         console.error("Dashboard loading failed:", error);
 
-        const tableBody = document.getElementById("alerts-table-body");
-        tableBody.replaceChildren();
+        status.textContent = "Connection error";
+        status.className = "tag is-danger is-light";
 
-        const row = tableBody.insertRow();
-        const cell = row.insertCell();
+    } finally {
 
-        cell.colSpan = 4;
-        cell.textContent = "Unable to load security data.";
+        // Allow the next polling request.
+        isLoading = false;
     }
 }
 
-// Load dashboard information when the page opens
-document.addEventListener("DOMContentLoaded", loadDashboard);
+
+// Start automatic dashboard refresh.
+document.addEventListener("DOMContentLoaded", () => {
+
+    // Load immediately.
+    loadDashboard();
+
+    // Refresh every five seconds.
+    setInterval(loadDashboard, REFRESH_INTERVAL);
+
+});
