@@ -49,15 +49,11 @@ def create_app(database_path=DATABASE_PATH):
             limit = int(request.args.get("limit", "100"))
 
         except ValueError:
-            return jsonify({
-                "error": "Limit must be an integer."
-            }), 400
+            return jsonify({"error": "Limit must be an integer."}), 400
 
         # Validate the requested limit.
         if limit < 1 or limit > 500:
-            return jsonify({
-                "error": "Limit must be between 1 and 500."
-            }), 400
+            return jsonify({"error": "Limit must be between 1 and 500."}), 400
 
         events = repository.get_all_events(limit=limit)
 
@@ -81,16 +77,11 @@ def create_app(database_path=DATABASE_PATH):
             parameters = get_pagination_parameters()
 
         except ValueError as error:
-            return jsonify({
-                "error": str(error)
-            }), 400
+            return jsonify({"error": str(error)}), 400
 
-        result = repository.get_paginated_events(
-            **parameters
-        )
+        result = repository.get_paginated_events(**parameters)
 
         return jsonify(result)
-
 
     @app.get("/api/alerts/paginated")
     def get_paginated_alerts():
@@ -100,13 +91,9 @@ def create_app(database_path=DATABASE_PATH):
             parameters = get_pagination_parameters()
 
         except ValueError as error:
-            return jsonify({
-                "error": str(error)
-            }), 400
+            return jsonify({"error": str(error)}), 400
 
-        result = repository.get_paginated_alerts(
-            **parameters
-        )
+        result = repository.get_paginated_alerts(**parameters)
 
         return jsonify(result)
 

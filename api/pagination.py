@@ -12,25 +12,17 @@ def get_pagination_parameters() -> dict:
 
         snapshot_value = request.args.get("snapshot_id")
 
-        snapshot_id = (
-            int(snapshot_value)
-            if snapshot_value is not None
-            else None
-        )
+        snapshot_id = int(snapshot_value) if snapshot_value is not None else None
 
     except ValueError:
-        raise ValueError(
-            "Pagination parameters must be integers."
-        ) from None
+        raise ValueError("Pagination parameters must be integers.") from None
 
     # Reuse existing pagination validation.
     paginator = Paginator(page, limit)
 
     # Validate the optional snapshot ID.
     if snapshot_id is not None and snapshot_id < 0:
-        raise ValueError(
-            "Snapshot ID cannot be negative."
-        )
+        raise ValueError("Snapshot ID cannot be negative.")
 
     # Prevent values exceeding SQLite's integer range.
     max_integer = 2**63 - 1

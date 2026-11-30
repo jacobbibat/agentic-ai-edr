@@ -2,11 +2,10 @@ class Paginator:
     """Provide reusable pagination functionality"""
 
     def __init__(
-            self,
-            page: int = 1,
-            limit: int = 10,
+        self,
+        page: int = 1,
+        limit: int = 10,
     ):
-
         """Initialise and validation pagination settings"""
 
         if page < 1:
@@ -25,15 +24,13 @@ class Paginator:
         return (self.page - 1) * self.limit
 
     def get_metadata(
-            self,
-            total_items: int,
-            snapshot_id: int,
+        self,
+        total_items: int,
+        snapshot_id: int,
     ) -> dict:
         """Generate pagination metadata"""
 
-        total_pages =(
-            total_items + self.limit - 1
-        ) // self.limit
+        total_pages = (total_items + self.limit - 1) // self.limit
 
         return {
             "page": self.page,

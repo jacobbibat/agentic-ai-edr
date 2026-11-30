@@ -183,12 +183,12 @@ class SecurityRepository:
         return events
 
     def _paginate(
-            self,
-            paginator: Paginator,
-            snapshot_query: str,
-            count_query: str,
-            data_query: str,
-            snapshot_id: int | None = None,
+        self,
+        paginator: Paginator,
+        snapshot_query: str,
+        count_query: str,
+        data_query: str,
+        snapshot_id: int | None = None,
     ) -> dict:
         """Execute paginated database queries"""
 
@@ -213,7 +213,7 @@ class SecurityRepository:
                     snapshot_id,
                     paginator.limit,
                     paginator.offset,
-                )
+                ),
             ).fetchall()
 
             return {
@@ -221,14 +221,14 @@ class SecurityRepository:
                 "pagination": paginator.get_metadata(
                     total_items,
                     snapshot_id,
-                )
+                ),
             }
 
     def get_paginated_events(
-            self,
-            page: int = 1,
-            limit: int = 10,
-            snapshot_id: int | None = None,
+        self,
+        page: int = 1,
+        limit: int = 10,
+        snapshot_id: int | None = None,
     ) -> dict:
         """Retrieve a pagination collection of endpoint events"""
 
@@ -268,9 +268,7 @@ class SecurityRepository:
 
         # Convert stored JSON into Python dictionaries.
         for event in result["items"]:
-            event["event_data"] = json.loads(
-                event["event_data"]
-            )
+            event["event_data"] = json.loads(event["event_data"])
 
         return result
 
@@ -324,9 +322,7 @@ class SecurityRepository:
 
         # Convert stored alert evidence into Python dictionaries.
         for alert in result["items"]:
-            alert["evidence"] = json.loads(
-                alert["evidence"]
-            )
+            alert["evidence"] = json.loads(alert["evidence"])
 
         return result
 
