@@ -25,13 +25,16 @@ async function loadDashboard() {
         const stats = await statsResponse.json();
 
         // Retrieve security alerts.
-        const alertsResponse = await fetch("/api/alerts");
+        const alertsResponse = await fetch(
+            "/api/alerts/paginated?page=1&limit=10"
+        );
 
         if (!alertsResponse.ok) {
             throw new Error("Failed to load security alerts");
         }
 
-        const alerts = await alertsResponse.json();
+        const alertsResult = await alertsResponse.json();
+        const alerts = alertsResult.items;
 
         // Update the summary cards.
         document.getElementById("total-events").textContent =

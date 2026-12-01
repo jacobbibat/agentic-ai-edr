@@ -9,7 +9,7 @@ Endpoint Events | Agentic AI EDR
 <h1 class="title">Endpoint Events</h1>
 
 <p class="subtitle">
-    View and inspect the 100 most recent Sysmon events.
+    View and inspect stored endpoint security events
 </p>
 
 <div class="is-flex is-align-items-center mb-4">
@@ -49,9 +49,8 @@ Endpoint Events | Agentic AI EDR
 
         </table>
     </div>
-
-</div>
     {% include "components/pagination.html" %}
+</div>
 
 <!-- Event details popup -->
 <div class="modal" id="event-detail-modal">
@@ -80,6 +79,9 @@ Endpoint Events | Agentic AI EDR
     </div>
 </div>
 
+
+<script src="{{ url_for('static', filename='js/pagination.js') }}">
+</script>
 <script
     src="{{ url_for('static', filename='js/events.js') }}"
     defer>

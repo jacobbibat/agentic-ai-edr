@@ -139,9 +139,13 @@ Security Alerts | Agentic AI EDR
 </div>
 
 <!-- Load JS for this page -->
-<script
-    src="{{ url_for('static', filename='js/alerts.js') }}"
-    defer>
+<script src="{{ url_for('static', filename='js/utils.js') }}">
+</script>
+
+<script src="{{ url_for('static', filename='js/pagination.js') }}">
+</script>
+
+<script src="{{ url_for('static', filename='js/alerts.js') }}">
 </script>
 
 {% endblock %}
