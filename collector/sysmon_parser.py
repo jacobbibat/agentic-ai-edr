@@ -1,4 +1,6 @@
-import xml.etree.ElementTree as ET
+from xml.etree.ElementTree import Element  # nosec B405
+
+from defusedxml import ElementTree as ET
 
 
 class SysmonParser:
@@ -7,7 +9,7 @@ class SysmonParser:
     def __init__(self):
         self.namespace = {"ns": "http://schemas.microsoft.com/win/2004/08/events/event"}
 
-    def parse_system(self, root: ET.Element) -> dict:
+    def parse_system(self, root: Element) -> dict:
         """Extract all attributes from Sysmon section"""
 
         system_data = {}

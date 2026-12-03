@@ -1,6 +1,6 @@
 import time
 from datetime import UTC, datetime
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape  # nosec B406
 
 from collector.sysmon_parser import SysmonParser
 from database.connection import initialise_database
@@ -16,7 +16,7 @@ EXPLORER = r"C:\Windows\explorer.exe"
 NOTEPAD = r"C:\Windows\System32\notepad.exe"
 
 
-# Demo1 : Microsoft word spawning Powershell
+# Demo1 : Microsoft word spawning encoded Powershell
 SCENARIO1 = {
     "name": "Word spawning encoded PowerShell",
     "Image": POWERSHELL,
@@ -29,14 +29,6 @@ SCENARIO2 = {
     "name": "Encoded PowerShell",
     "Image": POWERSHELL,
     "ParentImage": EXPLORER,
-    "CommandLine": "powershell.exe -enc DEMO",
-}
-
-# Demo3: Encoded PowerShell from Word (Multiple alerts, 1 event)
-SCENARIO3 = {
-    "name": "Word spawning encoded PowerShell",
-    "Image": POWERSHELL,
-    "ParentImage": WORD,
     "CommandLine": "powershell.exe -enc DEMO",
 }
 
@@ -68,9 +60,9 @@ def main():
         <EventData>
             <Data Name="UtcTime">{timestamp.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]}</Data>
             <Data Name="ProcessId">33580</Data>
-            <Data Name="Image">{escape(SCENARIO3["Image"])}</Data>
-            <Data Name="CommandLine">{escape(SCENARIO3["CommandLine"])}</Data>
-            <Data Name="ParentImage">{escape(SCENARIO3["ParentImage"])}</Data>
+            <Data Name="Image">{escape(SCENARIO1["Image"])}</Data>
+            <Data Name="CommandLine">{escape(SCENARIO1["CommandLine"])}</Data>
+            <Data Name="ParentImage">{escape(SCENARIO1["ParentImage"])}</Data>
             <Data Name="ParentProcessId">24560</Data>
             <Data Name="User">DEMO-ENDPOINT\DemoUser</Data>
             <Data Name="DemoEvent">True</Data>
