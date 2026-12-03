@@ -1,4 +1,5 @@
 from flask import Flask, jsonify, render_template, request
+from api.validation import validate_alert_update
 
 from api.pagination import get_pagination_parameters
 from database.connection import (
@@ -96,6 +97,27 @@ def create_app(database_path=DATABASE_PATH):
         result = repository.get_paginated_alerts(**parameters)
 
         return jsonify(result)
+
+    @app.patch("/api/alerts/<int:alert_id>")
+    def update_alert(alert_id):
+
+        data = request.get_json(silent=True)
+
+        try:
+            validated_data = validate_alert_update(data)
+
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+
+        updated = repository.update_alert(
+            alert_id,
+            **validated_data,
+        )
+
+        if not updated:
+            return jsonify({"error": "Alert not found."}), 404
+
+        return jsonify({"message": "Alert updated successfully."}), 200
 
     return app
 
