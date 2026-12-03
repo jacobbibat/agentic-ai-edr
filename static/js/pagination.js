@@ -1,4 +1,3 @@
-
 class PaginationController {
 
     constructor({
@@ -22,6 +21,8 @@ class PaginationController {
         this.hasLoaded = false;
         this.storedItems = [];
         this.timer = null;
+
+        this.refreshPending = false;
 
         // Connection status elements.
         this.status = document.getElementById(statusId);
@@ -94,6 +95,7 @@ class PaginationController {
 
         // Prevent overlapping requests.
         if (this.isLoading) {
+            this.refreshPending = true;
             return;
         }
 
@@ -158,6 +160,11 @@ class PaginationController {
 
             this.isLoading = false;
             this.updateControls();
+
+            if(this.refreshPending) {
+                this.refreshPending = false;
+                this.loadPage();
+            }
         }
     }
 

@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}
@@ -43,13 +42,14 @@ Security Alerts | Agentic AI EDR
                             <th>Status</th>
                             <th>Classification</th>
                             <th>Timestamp</th>
+                            <th>Notes</th>
                         </tr>
                     </thead>
 
                     <!-- JS to populate this table -->
                     <tbody id="alerts-table-body">
                         <tr>
-                            <td colspan="6">
+                            <td colspan="7">
                                 Loading security alerts ...
                             </td>
                         </tr>
@@ -82,7 +82,7 @@ Security Alerts | Agentic AI EDR
 
                 <div class="is-flex is-align-items-center">
                     <div id="detail-severity" class="mr-4"></div>
-                    
+
                     <button class="delete"
                             id="close-modal"
                             aria-label="Close alert details">
@@ -107,10 +107,130 @@ Security Alerts | Agentic AI EDR
                 </ul>
             </div>
 
-             <!-- Tab Content-->
-              <section class="modal-card-body">
+            <!-- Tab Content-->
+            <section class="modal-card-body">
 
                 <div id="tab-overview">
+
+                    <div class="ov mb-5">
+
+                        <h3 class="title is-6">Detection Summary</h3>
+
+                        <p id="overview-description" class="mb-4"></p>
+
+                        <div class="content is-small">
+
+                            <p>
+                                <strong>Detection Rule:</strong>
+                                <span id="overview-rule-id"></span>
+                            </p>
+
+                            <p>
+                                <strong>Endpoint:</strong>
+                                <span id="overview-endpoint"></span>
+                            </p>
+
+                            <p>
+                                <strong>Detected At:</strong>
+                                <span id="overview-timestamp"></span>
+                            </p>
+
+                            <p>
+                                <strong>Process:</strong>
+                                <span id="overview-process"></span>
+                            </p>
+
+                            <p>
+                                <strong>Parent Process:</strong>
+                                <span id="overview-parent-process"></span>
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <h3 class="title is-6">Alert Management</h3>
+
+                    <div class="field">
+                        <label class="label" for="alert-status">
+                            Status
+                        </label>
+
+                        <div class="control">
+                            <div class="select is-fullwidth">
+                                <select id="alert-status">
+                                    <option value="New">New</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Resolved">Resolved</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="alert-classification">
+                            Classification
+                        </label>
+
+                        <div class="control">
+                            <div class="select is-fullwidth">
+                                <select id="alert-classification">
+                                    <option value="Unclassified">Unclassified</option>
+                                    <option value="True Positive">True Positive</option>
+                                    <option value="False Positive">False Positive</option>
+                                    <option value="Benign Positive">Benign Positive</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+
+                        <button
+                            id="toggle-analyst-notes"
+                            class="button is-small is-light"
+                            type="button"
+                            aria-expanded="false"
+                            aria-controls="analyst-notes-container"
+                        >
+                            Add Notes
+                        </button>
+
+                    </div>
+
+                    <div class="field is-hidden" id="analyst-notes-container">
+
+                        <label class="label" for="alert-analyst-notes">
+                            Analyst Notes (Optional)
+                        </label>
+
+                        <div class="control">
+                            <textarea
+                                id="alert-analyst-notes"
+                                class="textarea"
+                                placeholder="Enter investigation findings..."
+                                rows="4"
+                            ></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="field">
+                        <div class="control">
+                            <button
+                                id="save-alert-changes"
+                                class="button is-primary"
+                                type="button"
+                            >
+                                Save Changes
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="alert-update-message" class="help"></p>
+
                 </div>
 
                 <div id="tab-proof" class="is-hidden">
@@ -119,7 +239,7 @@ Security Alerts | Agentic AI EDR
                 <div id="tab-ai" class="is-hidden">
                 </div>
 
-              </section>
+            </section>
 
             <!-- Footer -->
             <footer class="modal-card-foot is-justify-content-flex-end">
@@ -131,8 +251,53 @@ Security Alerts | Agentic AI EDR
                     Close
                 </button>
             </footer>
-            
+
         </div> <!-- Close modal-card -->
+
+    </div>
+
+</div>
+
+<!-- Analyst notes popup -->
+<div class="modal" id="alert-notes-modal">
+
+    <div class="modal-background"></div>
+
+    <div class="modal-card">
+
+        <header class="modal-card-head">
+
+            <p class="modal-card-title" id="notes-modal-title">
+                Analyst Notes
+            </p>
+
+            <button
+                class="delete"
+                aria-label="Close analyst notes"
+                type="button"
+            ></button>
+
+        </header>
+
+        <section class="modal-card-body">
+
+            <p id="notes-modal-content"
+                style="white-space: pre-wrap; overflow-wrap: anywhere;">
+            </p>
+
+        </section>
+
+        <footer class="modal-card-foot is-justify-content-flex-end">
+
+            <button
+                class="button"
+                id="close-notes-modal"
+                type="button"
+            >
+                Close
+            </button>
+
+        </footer>
 
     </div>
 
