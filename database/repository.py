@@ -100,6 +100,10 @@ class SecurityRepository:
                     a.rule_name,
                     a.severity,
                     a.status,
+                    a.classification,
+                    a.analyst_notes,
+                    a.created_at,
+                    a.updated_at,
                     a.evidence,
                     e.endpoint,
                     e.timestamp
@@ -302,6 +306,10 @@ class SecurityRepository:
                 a.severity,
                 a.status,
                 a.evidence,
+                a.classification,
+                a.analyst_notes,
+                a.created_at,
+                a.updated_at,
                 e.endpoint,
                 e.timestamp
             FROM security_alerts AS a
@@ -325,6 +333,39 @@ class SecurityRepository:
             alert["evidence"] = json.loads(alert["evidence"])
 
         return result
+
+    def update_alert(
+            self,
+            alert_id: int,
+            status: str,
+            classification: str,
+            analyst_notes: str,
+    ) -> bool:
+        """Update an alert's investigation details."""
+
+        with closing(get_connection(self.database_path)) as connection:
+
+            cursor = connection.execute(
+                """
+                UPDATE security_alerts
+                SET
+                    status = ?,
+                    classification = ?,
+                    analyst_notes = ?,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """,
+                (
+                    status,
+                    classification,
+                    analyst_notes,
+                    alert_id,
+                ),
+            )
+
+            connection.commit()
+
+            return cursor.rowcount > 0
 
     def get_dashboard_stats(self) -> dict:
         """Return statistics for security dashboard"""

@@ -16,6 +16,9 @@ CREATE TABLE IF NOT EXISTS security_alerts (
     status TEXT NOT NULL DEFAULT 'New',
     evidence TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    classification TEXT NOT NULL DEFAULT 'Unclassified',
+    analyst_notes TEXT NOT NULL DEFAULT '',
+    updated_at TEXT,
 
     FOREIGN KEY (event_id)
         REFERENCES security_events(id)

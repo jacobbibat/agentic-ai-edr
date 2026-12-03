@@ -27,7 +27,6 @@ def get_connection(
 
     return connection
 
-
 def initialise_database(
     database_path: str | Path = DATABASE_PATH,
 ) -> None:
