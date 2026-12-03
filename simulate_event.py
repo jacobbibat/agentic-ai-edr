@@ -1,5 +1,5 @@
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from xml.sax.saxutils import escape
 
 from collector.sysmon_parser import SysmonParser
@@ -8,14 +8,9 @@ from database.repository import SecurityRepository
 from detection.engine import DetectionEngine
 from detection.registry import DETECTION_RULES
 
+POWERSHELL = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
 
-POWERSHELL = (
-    r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
-)
-
-WORD = (
-    r"C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE"
-)
+WORD = r"C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE"
 
 EXPLORER = r"C:\Windows\explorer.exe"
 NOTEPAD = r"C:\Windows\System32\notepad.exe"
@@ -53,7 +48,7 @@ def main():
     engine = DetectionEngine(DETECTION_RULES)
     repository = SecurityRepository()
 
-    timestamp = datetime.now(timezone.utc)
+    timestamp = datetime.now(UTC)
     record_id = time.time_ns()
 
     raw_xml = rf"""

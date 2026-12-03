@@ -335,16 +335,15 @@ class SecurityRepository:
         return result
 
     def update_alert(
-            self,
-            alert_id: int,
-            status: str,
-            classification: str,
-            analyst_notes: str,
+        self,
+        alert_id: int,
+        status: str,
+        classification: str,
+        analyst_notes: str,
     ) -> bool:
         """Update an alert's investigation details."""
 
         with closing(get_connection(self.database_path)) as connection:
-
             cursor = connection.execute(
                 """
                 UPDATE security_alerts

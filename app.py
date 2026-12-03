@@ -1,7 +1,7 @@
 from flask import Flask, jsonify, render_template, request
-from api.validation import validate_alert_update
 
 from api.pagination import get_pagination_parameters
+from api.validation import validate_alert_update
 from database.connection import (
     DATABASE_PATH,
     initialise_database,

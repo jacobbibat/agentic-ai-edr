@@ -16,7 +16,7 @@ def validate_alert_update(data: dict) -> dict:
     """Validate alert management information."""
 
     if not isinstance(data, dict):
-        raise ValueError("Invalid request data.")
+        raise TypeError("Invalid request data.")
 
     status = data.get("status")
     classification = data.get("classification")
@@ -32,7 +32,7 @@ def validate_alert_update(data: dict) -> dict:
         raise ValueError("Invalid alert classification.")
 
     if not isinstance(analyst_notes, str):
-        raise ValueError("Analyst notes must be a string.")
+        raise TypeError("Analyst notes must be a string.")
 
     return {
         "status": status,
