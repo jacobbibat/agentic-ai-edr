@@ -19,6 +19,8 @@ class FakeWindowsError(Exception):
 def monitoring_setup(monkeypatch):
     """Prepare an isolated monitoring environment."""
 
+    monkeypatch.setattr(main, "cleanup_events", Mock())
+
     # Simulate the Windows-specific dependency.
     fake_pywintypes = Mock()
     fake_pywintypes.error = FakeWindowsError
