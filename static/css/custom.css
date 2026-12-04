@@ -93,3 +93,41 @@
 
     border-left: 1px solid #334155;
 }
+/* Alert details header */
+.alert-side-modal .modal-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px;
+}
+
+/* Alert ID and rule description */
+.alert-side-modal .modal-card-title {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Alert ID */
+#detail-alert-id {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+/* Detection rule description */
+#detail-description {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Severity badge and close button */
+#detail-severity,
+.alert-side-modal .modal-card-head .delete {
+    flex-shrink: 0;
+}
+
+.alerts-main .table th:nth-child(7) {
+    width: 12%;
+}

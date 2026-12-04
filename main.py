@@ -12,6 +12,7 @@ from detection.registry import DETECTION_RULES
 POLL_INTERVAL = 10
 BATCH_SIZE = 5
 RETRY_INTERVAL = 10
+CLEANUP_INTERVAL = 3600  # 1 Hour
 
 
 def parse_arguments(args=None):
@@ -26,6 +27,12 @@ def parse_arguments(args=None):
     )
 
     return parser.parse_args(args)
+
+
+def cleanup_events(repository):
+    """Remove expired events without associated alerts"""
+    deleted_count = repository.delete_expired_events()
+    print(f"[RETENTION] Removed {deleted_count} expired events.")
 
 
 def initialise_fresh_checkpoint(
@@ -151,7 +158,14 @@ def main(args=None):
                 channel,
             )
 
+        last_cleanup = time.monotonic() - CLEANUP_INTERVAL
+
         while True:
+            # Remove expired events periodically.
+            if time.monotonic() - last_cleanup >= CLEANUP_INTERVAL:
+                cleanup_events(repository)
+                last_cleanup = time.monotonic()
+
             try:
                 # Process one batch of events.
                 event_count = process_events(

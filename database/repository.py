@@ -483,3 +483,23 @@ class SecurityRepository:
             )
 
             connection.commit()
+
+    def delete_expired_events(self) -> int:
+        """Delete events older than 24 hours without associated alerts."""
+
+        with closing(get_connection(self.database_path)) as connection:
+            cursor = connection.execute(
+                """
+                DELETE FROM security_events
+                WHERE created_at < datetime('now', '-1 day')
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM security_alerts
+                    WHERE security_alerts.event_id = security_events.id
+                )
+                """
+            )
+
+            connection.commit()
+
+            return cursor.rowcount
