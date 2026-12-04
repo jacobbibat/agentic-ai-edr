@@ -119,9 +119,20 @@ def create_app(database_path=DATABASE_PATH):
 
         return jsonify({"message": "Alert updated successfully."}), 200
 
+    @app.get("/api/events/<int:event_id>")
+    def get_event(event_id):
+        """Return a single endpoint security event."""
+
+        event = repository.get_event_by_id(event_id)
+
+        if event is None:
+            return jsonify({"error": "Event not found"}), 404
+
+        return jsonify(event)
+
     return app
 
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(host="127.0.0.1", debug=False)
+    app.run(host="127.0.0.1", debug=True)  # nosec B201

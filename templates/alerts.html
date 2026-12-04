@@ -234,6 +234,67 @@ Security Alerts | Agentic AI EDR
                 </div>
 
                 <div id="tab-proof" class="is-hidden">
+
+                    <p id="proof-message" class="help mb-3"></p>
+
+                    <!-- Detection evidence-->
+                     <h3 class="title is-6">Detection Evidence</h3>
+
+                     <div class="box">
+                        <p><strong>Rule ID:</strong></p>
+                        <p id="proof-rule-id" class="mb-3"></p>
+
+                        <p><strong>Child Process:</strong></p>
+                        <p id="proof-child-process" class="mb-3"></p>
+
+                        <p><strong>Parent Process:</strong></p>
+                        <p id="proof-parent-process" class="mb-3"></p>
+
+                        <p><strong>Command Line:</strong></p>
+                        <p id="proof-command-line" class="mb-3"></p>
+                     </div>
+
+                     <!-- Process Info-->
+                      <h3 class="title is-6">Process Information</h3>
+
+                      <div class="box">
+                        <p><strong>Process ID:</strong></p>
+                        <p id="proof-process-id" class="mb-3"></p>
+
+                        <p><strong>Parent Process ID:</strong></p>
+                        <p id="proof-parent-process-id" class="mb-3"></p>
+
+                        <p><strong>User:</strong></p>
+                        <p id="proof-user" class="mb-3"></p>
+
+                        <p><strong>Event Record ID:</strong></p>
+                        <p id="proof-record-id" class="mb-3"></p>
+
+                        <p><strong>Timestamp:</strong></p>
+                        <p id="proof-timestamp" class="mb-3"></p>
+                      </div>
+
+                      <!-- Original Event-->
+                       <h3 class="title is-6">Original Security Events</h3>
+
+                       <div class="buttons">
+                            <button id="view-event-json"
+                                    class="button is-small is-light"
+                                    type="button">
+                                View JSON
+                                </button>
+                       </div>
+
+                       <div class="buttons">
+                            <button id="view-event-xml"
+                                    class="button is-small is-info"
+                                    type="button">
+                                View XML
+                                </button>
+                       </div>
+
+                       <pre id="proof-original-event" class="is-hidden"></pre>
+
                 </div>
 
                 <div id="tab-ai" class="is-hidden">

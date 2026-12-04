@@ -1,4 +1,6 @@
 let selectedAlertId = null;
+let selectedEvent = null;
+let selectedAlert = null;
 let pagination = null;
 
 const RULE_DESCRIPTIONS = {
@@ -139,6 +141,12 @@ function showAlertDetails(alert) {
         createSeverityTag(alert.severity)
     );
 
+    selectedAlert = alert;
+    selectedEvent = null;
+
+    document.getElementById("proof-original-event")
+    .classList.add("is-hidden");
+
     selectedAlertId = alert.id;
 
     populateAlertOverview(alert);
@@ -163,6 +171,8 @@ function closeAlertDetails() {
     modal.classList.remove("is-active");
 
     selectedAlertId = null;
+    selectedAlert = null;
+    selectedEvent = null;
 }
 
 
@@ -204,6 +214,33 @@ function switchTab(tabName) {
 
         selectedContent.classList.remove("is-hidden");
     }
+    // Retrieve evidence when the Proof tab is selected.
+    if (tabName === "proof") {
+        populateAlertProof();
+    }
+}
+
+// Display the original event in JSON or XML format.
+function showOriginalEvent(format) {
+
+    const display = document.getElementById(
+        "proof-original-event"
+    );
+
+    if (!selectedEvent) {
+        display.textContent = "Original event unavailable.";
+    } else if (format === "json") {
+        display.textContent = JSON.stringify(
+            selectedEvent,
+            null,
+            4
+        );
+    } else if (format === "xml") {
+        display.textContent =
+            selectedEvent.RawXML ?? "Original XML unavailable.";
+    }
+
+    display.classList.remove("is-hidden");
 }
 
 function populateAlertManagement(alert) {
@@ -272,10 +309,10 @@ function populateAlertOverview(alert) {
         alert.timestamp;
 
     document.getElementById("overview-process").textContent =
-        evidence.Image ?? "Unavailable";
+        evidence.child_process ?? "Unavailable";
 
     document.getElementById("overview-parent-process").textContent =
-        evidence.ParentImage ?? "Unavailable";
+        evidence.parent_process ?? "Unavailable";
 }
 
 
@@ -292,6 +329,82 @@ function showAlertNotes(alert) {
 
     document.getElementById("alert-notes-modal")
         .classList.add("is-active");
+}
+
+// Retrieve and display evidence for selected alert
+async function populateAlertProof() {
+    if(!selectedAlert) {
+        return;
+    }
+
+    const alert = selectedAlert;
+    const evidence = alert.evidence ?? {};
+
+    const message = document.getElementById("proof-message")
+
+    //Display detection evidence
+    document.getElementById("proof-rule-id").textContent = alert.rule_id;
+    document.getElementById("proof-child-process").textContent = evidence.child_process ?? "Unavailable";
+    document.getElementById("proof-parent-process").textContent = evidence.parent_process ?? "Unavailable";
+    document.getElementById("proof-command-line").textContent = evidence.command_line ?? "Unavailable";
+
+    // Reset previously dispalyed process info
+    const fields =[
+        "proof-process-id",
+        "proof-parent-process-id",
+        "proof-user",
+        "proof-record-id",
+        "proof-timestamp"
+    ];
+
+    fields.forEach(id => {
+        document.getElementById(id).textContent = "Loading ...";
+    });
+
+    document.getElementById("proof-original-event").classList.add("is-hidden");
+
+    message.textContent = "Retrieving original event ...";
+
+    try {
+        // Retrieve original event 
+        const response = await fetch(`/api/events/${alert.event_id}`);
+
+        if(!response.ok) {
+            throw new Error("Unable to retrieve event");
+        }
+        const event = await response.json();
+
+        //Ensure analyst didn't select another alert
+        if(selectedAlert !== alert) {
+            return;
+        }
+
+        selectedEvent = event.event_data;
+
+        //display process information
+        document.getElementById("proof-process-id").textContent = selectedEvent.ProcessId ?? "Unavailable";
+        document.getElementById("proof-parent-process-id").textContent = selectedEvent.ParentProcessId ?? "Unavailable";
+        document.getElementById("proof-user").textContent = selectedEvent.User ?? "Unavailable";
+        document.getElementById("proof-record-id").textContent = selectedEvent.EventRecordID ?? "Unavailable";
+        document.getElementById("proof-timestamp").textContent = selectedEvent.UtcTime ?? "Unavailable";
+
+        message.textContent = "";
+
+    } catch(error) {
+        if(selectedAlert !== alert) {
+            return;
+        }
+
+        selectedEvent = null;
+
+        fields.forEach(id => {
+            document.getElementById(id).textContent = "Unavailable";
+        });
+
+        console.error(error);
+
+        message.textContent = "Unable to retrieve original event";
+    }
 }
 
 
@@ -380,6 +493,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     pagination.initialise();
+
+    // Original event display buttons.
+    document.getElementById("view-event-json")
+    .addEventListener("click", () => {
+        showOriginalEvent("json");
+    });
+
+    document.getElementById("view-event-xml")
+    .addEventListener("click", () => {
+        showOriginalEvent("xml");
+    });
 
     // Save alert management changes
     document.getElementById(
